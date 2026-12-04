@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\User;
 use Illuminate\Http\Request;
 use App\Services\CourseService;
 use Illuminate\Support\Str;
@@ -18,6 +19,9 @@ class CourseController extends Controller
 
     public function getCoursesByInstructor($id)
     {
+        $user = request()->user();
+        abort_unless($user->role === 'admin' || (int) $user->id === (int) $id, 403);
+
         $courses = $this->courseService->getCoursesByInstructor($id);
 
         return response()->json([
@@ -41,66 +45,106 @@ class CourseController extends Controller
     // Inserting course
     public function store(Request $request)
     {
-        $request->validate([
+        $user = $request->user();
+        $rules = [
             'course_no' => 'required|string|max:255',
             'course_title' => 'required|string|max:255',
-            'status' => 'required|boolean',
-            'instructor_id' => 'required|exists:users,id',
+        ];
+
+        if ($user->role === 'admin') {
+            $rules['instructor_id'] = 'required|exists:users,id';
+        }
+
+        $validated = $request->validate($rules);
+        $instructorId = $user->role === 'admin'
+            ? (int) $validated['instructor_id']
+            : (int) $user->id;
+
+        $instructor = User::findOrFail($instructorId);
+        abort_unless($instructor->role === 'instructor', 422, 'The selected user is not an instructor.');
+
+        do {
+            $uniqueCode = 'CODE_' . Str::upper(Str::random(8));
+        } while (Course::where('unique_code', $uniqueCode)->exists());
+
+        $result = $this->courseService->store([
+            'course_no' => $validated['course_no'],
+            'course_title' => $validated['course_title'],
+            'status' => 'active',
+            'instructor_id' => $instructorId,
+            'unique_code' => $uniqueCode,
         ]);
-
-        // Generate a unique code
-        $uniqueCode = 'CODE_' . str::random(8);
-
-        // Pass the data including the unique code to the service
-        $result = $this->courseService->store($request->only(['course_no', 'course_title', 'status', 'instructor_id']) + ['unique_code' => $uniqueCode]);
 
         return response()->json($result, $result['code']);
     }
+
     // Updating Course
     public function update(Request $request, $id)
     {
+        $course = Course::findOrFail($id);
+        $this->authorizeCourseInstructor($course);
 
+        $validated = $request->validate([
+            'course_no' => 'sometimes|required|string|max:255',
+            'course_title' => 'sometimes|required|string|max:255',
+        ]);
+
+        if (empty($validated)) {
+            return response()->json(['status' => false, 'message' => 'No course changes were provided.'], 422);
+        }
+
+        $course->update($validated);
+
+        return response()->json(['status' => true, 'message' => 'Course updated successfully', 'data' => $course->fresh()]);
     }
 
     // Delete course
     public function destroy($id)
     {
+        $course = Course::findOrFail($id);
+        $this->authorizeCourseInstructor($course);
+        $course->delete();
 
+        return response()->json(['status' => true, 'message' => 'Course deleted successfully']);
     }
 
     // Join course by unique code
     public function joinCourse(Request $request)
     {
-        $request->validate([
-            'unique_code' => 'required|string',
-            'student_id' => 'required|exists:users,id',
+        $validated = $request->validate([
+            'unique_code' => 'required|string|max:255',
         ]);
 
-        $course = Course::where('unique_code', $request->unique_code)->first();
+        $course = Course::where('unique_code', $validated['unique_code'])
+            ->where('status', 'active')
+            ->first();
 
         if (!$course) {
-            return response()->json(['status' => false, 'message' => 'Course not found'], 404);
+            return response()->json(['status' => false, 'message' => 'Course not found or no longer active'], 404);
         }
 
+        $studentId = (int) $request->user()->id;
         $existingEnrollment = Enrollment::where('course_id', $course->id)
-            ->where('student_id', $request->student_id)
+            ->where('student_id', $studentId)
             ->exists();
 
         if ($existingEnrollment) {
-            return response()->json(['status' => false, 'message' => 'You have already joined this course'], 400);
+            return response()->json(['status' => false, 'message' => 'You have already joined this course'], 409);
         }
 
         Enrollment::create([
             'course_id' => $course->id,
-            'student_id' => $request->student_id,
+            'student_id' => $studentId,
         ]);
 
-        return response()->json(['status' => true, 'message' => 'Successfully joined the course'], 200);
+        return response()->json(['status' => true, 'message' => 'Successfully joined the course'], 201);
     }
 
 
     public function updateCourseStatus($id)
     {
+        $course = Course::findOrFail($id);
+        $this->authorizeCourseInstructor($course);
         $result = $this->courseService->updateCourseStatus($id);
         return response()->json($result, $result['code']);
     }
@@ -118,6 +162,8 @@ class CourseController extends Controller
                     'message' => 'Course not found'
                 ], 404);
             }
+
+            $this->authorizeCourseInstructor($course);
 
             // Get all enrollments for this course with user data
             $enrollments = Enrollment::with(['user'])
@@ -211,6 +257,8 @@ class CourseController extends Controller
                 ], 404);
             }
 
+            $this->authorizeCourseInstructor($course);
+
             // Check if student is enrolled
             $enrollment = Enrollment::where([
                 'student_id' => $studentId,
@@ -277,6 +325,8 @@ class CourseController extends Controller
                 'message' => 'Course not found'
             ], 404);
         }
+
+        $this->authorizeCourseInstructor($course);
 
         $savedMarks = [];
         $errors = [];
@@ -353,6 +403,15 @@ class CourseController extends Controller
         ], 500);
     }
 }
-    
 
+    private function authorizeCourseInstructor(Course $course)
+    {
+        $user = request()->user();
+
+        abort_unless(
+            $user->role === 'admin' ||
+            ($user->role === 'instructor' && (int) $course->instructor_id === (int) $user->id),
+            403
+        );
+    }
 }
