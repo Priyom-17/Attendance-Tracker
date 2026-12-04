@@ -82,6 +82,13 @@ Role checks are enforced by the backend rather than relying only on frontend rou
 
 New Google-authenticated users receive the `student` role. Administrator and instructor provisioning must be performed deliberately; do not grant elevated roles based on client-submitted data.
 
+### Bootstrap the first administrator
+
+1. Sign in once with the intended administrator's Google account so a verified user record exists.
+2. From `api-backend`, run `php artisan attendance:make-admin admin@example.com`.
+3. Confirm the promotion in the terminal. This is a server-console command, not a public API endpoint.
+4. Sign in again; the account will receive the administrator dashboard. Administrators can then assign instructor roles through the admin interface.
+
 ## Local development
 
 ### Prerequisites
@@ -107,6 +114,7 @@ Edit `api-backend/.env` and configure at least:
 
 - `APP_URL`
 - `FRONTEND_URL`
+- `CORS_ALLOWED_ORIGINS` (comma-separated exact frontend origins)
 - `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`
 - `GOOGLE_CLIENT_ID`
 
