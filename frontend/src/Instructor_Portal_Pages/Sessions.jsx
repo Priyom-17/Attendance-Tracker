@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { apiFetch } from "../Utility/api";
 import Ins_Sidebar from "./Ins_Sidebar";
 import { motion } from "framer-motion";
 import { Link, useParams } from "react-router-dom";
@@ -15,8 +16,8 @@ const Sessions = () => {
     }
 
     try {
-      const res = await fetch(
-        `http://localhost:8000/api/sessions/course/${id}`
+      const res = await apiFetch(
+        `/sessions/course/${id}`
       );
       if (!res.ok) {
         throw new Error(`Error fetching sessions: ${res.statusText}`);
@@ -39,8 +40,8 @@ const Sessions = () => {
 
   const handleEndSession = async (sessionId) => {
     try {
-      const res = await fetch(
-        `http://localhost:8000/api/sessions/${sessionId}/status`,
+      const res = await apiFetch(
+        `/sessions/${sessionId}/status`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
