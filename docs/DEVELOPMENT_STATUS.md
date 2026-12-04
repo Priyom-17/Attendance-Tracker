@@ -31,6 +31,9 @@
 - Restricted the user directory and role management to administrators.
 - Restricted user profile reads to the account owner or an administrator.
 - Added instructor ownership checks for course and session operations.
+- Added race-safe enrollment and attendance creation with database-level composite unique constraints; the migration checks for existing duplicates and aborts without deleting data.
+- Added frontend role-aware route guards for student, instructor, and administrator areas.
+- Replaced the permissive wildcard CORS override with configurable allowed origins.
 - Derived student identity from the authenticated Sanctum principal when joining a course or marking attendance.
 - Implemented previously empty course update and delete operations.
 - Added the missing course creation service method.
@@ -56,12 +59,14 @@ The CI workflow runs on pushes to the working branch pattern and on pull request
 ## Remaining work
 
 1. Audit existing database data before adding database-level uniqueness constraints for enrollments and attendance.
-2. Complete frontend route guards and review loading, validation, empty, and error states.
+2. Review frontend loading, validation, empty, and error states and complete responsive UI verification.
 3. Review bulk mark updates for transaction safety and further validate attendance/report calculations.
-4. Confirm the Google Cloud OAuth client is still accessible and configure matching frontend/backend client IDs.
-5. Run a manual end-to-end test with real development credentials and a clean MySQL database.
-6. Select a deployment target, configure production environment values, and prepare a rollback plan.
-7. Complete screenshots, architecture notes, and a truthful technical contribution summary after runtime verification.
+4. Confirm the Google Cloud OAuth client is still accessible and configure matching frontend/backend client IDs using [GOOGLE_OAUTH_SETUP.md](GOOGLE_OAUTH_SETUP.md).
+5. Decide how the manually entered external Student ID should be verified. Attendance is tied to the authenticated enrollment, but the separate report label is still supplied by the student and is not checked against a trusted profile field.
+6. Wire the current presentation-only student/instructor sign-up screens to the actual Google sign-in and role-provisioning flow.
+7. Run a manual end-to-end test with real development credentials and a clean MySQL database.
+8. Select a deployment target, configure production environment values, and prepare a rollback plan.
+9. Complete screenshots, architecture notes, and a truthful technical contribution summary after runtime verification.
 
 ## Safety and release rules
 
