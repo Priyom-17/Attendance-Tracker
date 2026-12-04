@@ -1,53 +1,57 @@
 import React from "react";
+import { apiFetch } from "./src/Utility/api";
 
 export default class Users extends React.Component {
-    constructor(props) {
-      super(props);
-      this.state = {
-        error: null,
-        isLoaded: false,
-        users: []
-      };
-    }
-  
-    componentDidMount() {
-      fetch("http://localhost:8000/api/users")
-        .then(res => res.json())
-        .then(
-          (result) => {
-            this.setState({
-              isLoaded: true,
-              users: result
-            });
-          },
-          // Note: it's important to handle errors here
-          // instead of a catch() block so that we don't swallow
-          // exceptions from actual bugs in components.
-          (error) => {
-            this.setState({
-              isLoaded: true,
-              error
-            });
-          }
-        )
-    }
-  
-    render() {
-      const { error, isLoaded, users } = this.state;
-      if (error) {
-        return <div>Error: {error.message}</div>;
-      } else if (!isLoaded) {
-        return <div>Loading...</div>;
-      } else {
-        return (
-          <ul>
-            {users.map(item => (
-              <li key={item.id}>
-                {item.name} : {item.email}
-              </li>
-            ))}
-          </ul>
-        );
-      }
-    }
+  constructor(props) {
+    super(props);
+    this.state = {
+      error: null,
+      isLoaded: false,
+      users: [],
+    };
   }
+
+  componentDidMount() {
+    apiFetch("/users")
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(`Unable to load users (HTTP ${response.status})`);
+        }
+        return response.json();
+      })
+      .then((result) => {
+        this.setState({
+          isLoaded: true,
+          users: result.users || [],
+        });
+      })
+      .catch((error) => {
+        this.setState({
+          isLoaded: true,
+          error,
+        });
+      });
+  }
+
+  render() {
+    const { error, isLoaded, users } = this.state;
+
+    if (error) {
+      return <div role="alert">Error: {error.message}</div>;
+    }
+
+    if (!isLoaded) {
+      return <div>Loading...</div>;
+    }
+
+    return (
+      <ul>
+        {users.map((user) => (
+          <li key={user.id}>
+            {user.name} : {user.email}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+}

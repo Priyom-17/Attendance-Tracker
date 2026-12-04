@@ -31,9 +31,7 @@ class CreateCoursesTable extends Migration
      * @return void
      */
     public function down()
-{
-    Schema::table('courses', function (Blueprint $table) {
-        $table->dropColumn('unique_code');
-    });
-}
+    {
+        Schema::dropIfExists('courses');
+    }
 }

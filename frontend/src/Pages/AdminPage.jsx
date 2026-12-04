@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { apiFetch } from "../Utility/api";
 import { Search } from "lucide-react";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -20,7 +21,7 @@ const AdminPage = ({ loggedInAdminId }) => {
 
   const fetchUsers = async () => {
     try {
-      const response = await fetch("http://127.0.0.1:8000/api/users");
+      const response = await apiFetch("/users");
       if (!response.ok) throw new Error("Network response was not ok");
       const data = await response.json();
       setUsers(data.users || []);
@@ -47,8 +48,8 @@ const AdminPage = ({ loggedInAdminId }) => {
     if (!selectedUserId || !newRole) return;
 
     try {
-      const response = await fetch(
-        `http://127.0.0.1:8000/api/users/${selectedUserId}/role`,
+      const response = await apiFetch(
+        `/users/${selectedUserId}/role`,
         {
           method: "PUT",
           headers: {

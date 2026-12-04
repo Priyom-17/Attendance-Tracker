@@ -8,6 +8,18 @@ use Illuminate\Support\Str;
 
 class CourseService
 {
+    public function store(array $data)
+    {
+        $course = Course::create($data);
+
+        return [
+            'status' => true,
+            'message' => 'Course created successfully',
+            'data' => $course,
+            'code' => 201,
+        ];
+    }
+
     public function getCoursesByInstructor($id)
 {
     $courses = Course::where('instructor_id', $id)->get();

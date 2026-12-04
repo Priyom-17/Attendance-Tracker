@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { apiFetch } from "../Utility/api";
 import Ins_Sidebar from "./Ins_Sidebar";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
@@ -15,8 +16,8 @@ const Report = () => {
     }
 
     try {
-      const res = await fetch(
-        `http://localhost:8000/api/courses/instructor/${instructorId}`
+      const res = await apiFetch(
+        `/courses/instructor/${instructorId}`
       );
       const result = await res.json();
       const activeCourses = result.data.filter((c) => c.status === "active");

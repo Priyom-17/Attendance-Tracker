@@ -28,12 +28,12 @@ const SignUp_Instructor = () => {
             transition={{ duration: 1, delay: 0.2 }}
             viewport={{ once: true, amount: 0.5 }}
           >
-            <div className="hover:!scale-110 duration-300">
-              <img
-                src="/images/google-button2.png"
-                className="w-[253px] object-cover"
-              />
+            <div className="max-w-xs text-center text-sm font-roboto mb-4">
+              Instructor accounts are assigned by an administrator. If your account has been approved, sign in with Google.
             </div>
+            <Link to="/signin" className="inline-flex justify-center rounded-lg bg-[#111B47] px-6 py-3 text-white hover:opacity-90">
+              Sign in with Google
+            </Link>
 
             <div className="flex justify-center gap-3">
               <h1 className="font-roboto text-sm">Already have an account.</h1>

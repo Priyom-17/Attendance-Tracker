@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { apiFetch } from "../Utility/api";
 import Ins_Sidebar from "./Ins_Sidebar";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
@@ -18,7 +19,7 @@ const Create_Course = () => {
     const userId = localStorage.getItem("userId");
     const newData = { ...data, instructor_id: userId, status: true };
 
-    const res = await fetch("http://localhost:8000/api/courses", {
+    const res = await apiFetch("/courses", {
       method: "POST",
       headers: {
         "Content-type": "application/json",

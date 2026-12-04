@@ -25,10 +25,17 @@ class GoogleAuthController extends Controller
 
     public function getUserDetails($id)
     {
+        $requestingUser = request()->user('sanctum');
+
+        abort_unless(
+            $requestingUser->role === 'admin' || (int) $requestingUser->id === (int) $id,
+            403
+        );
+
         $user = User::find($id);
 
-        if ($user == null) {
-            return response()->json(['success' => false, 'message' => 'User not found']);
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'User not found'], 404);
         }
 
         return response()->json(['success' => true, 'data' => $user]);
@@ -50,9 +57,23 @@ class GoogleAuthController extends Controller
         return response()->json(['user' => $user, 'token' => $token, 'role' => $user->role]);
     }
 
+    public function logout(Request $request)
+    {
+        $token = $request->user('sanctum')->currentAccessToken();
+
+        if ($token && method_exists($token, 'delete')) {
+            $token->delete();
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Signed out successfully',
+        ]);
+    }
+
     public function validateToken(Request $request)
 {
-    $user = $request->user();
+    $user = $request->user('sanctum');
 
     if ($user) {
         return response()->json(['success' => true, 'user' => $user]);

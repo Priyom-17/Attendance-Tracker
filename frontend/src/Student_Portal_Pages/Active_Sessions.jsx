@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { apiFetch } from "../Utility/api";
 import { motion } from "framer-motion";
 import { Link, useParams } from "react-router-dom";
 import Std_Sidebar from "./Std_Sidebar";
@@ -14,8 +15,8 @@ const Active_Sessions = () => {
     }
 
     try {
-      const res = await fetch(
-        `http://localhost:8000/api/sessions/course/${id}`
+      const res = await apiFetch(
+        `/sessions/course/${id}`
       );
       if (!res.ok) {
         throw new Error(`Error fetching sessions: ${res.statusText}`);

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { apiFetch } from "../Utility/api";
 
 const StudentAttendanceSummary = ({ studentId }) => {
   const [attendanceData, setAttendanceData] = useState(null);
@@ -8,8 +9,8 @@ const StudentAttendanceSummary = ({ studentId }) => {
   useEffect(() => {
     const fetchAttendanceData = async () => {
       try {
-        const response = await fetch(
-          `http://localhost:8000/api/students/${studentId}/attendance-summary`
+        const response = await apiFetch(
+          `/students/${studentId}/attendance-summary`
         );
 
         if (!response.ok) {

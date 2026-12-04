@@ -28,12 +28,13 @@ const SignUp_Student = () => {
             transition={{ duration: 1, delay: 0.2 }}
             viewport={{ once: true, amount: 0.5 }}
           >
-            <div className="hover:!scale-110 duration-300">
+            <Link to="/signin" aria-label="Continue with Google" className="block hover:!scale-110 duration-300">
               <img
                 src="/images/google-button2.png"
+                alt="Continue with Google"
                 className="w-[253px] object-cover"
               />
-            </div>
+            </Link>
 
             <div className="flex justify-center gap-3">
               <h1 className="font-roboto text-sm">Already have an account.</h1>

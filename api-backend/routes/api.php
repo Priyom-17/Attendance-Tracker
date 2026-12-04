@@ -6,52 +6,47 @@ use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrolledController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\AttendanceController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Models\User;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| is assigned the "api" middleware group. Enjoy building your API!
-|--------------------------------------------------------------------------
-*/
-
-// -------------------- AUTH --------------------
+// Google ID-token exchange is the only unauthenticated application API route.
 Route::post('/auth/google', [GoogleAuthController::class, 'handleGoogleCallback']);
-Route::get('/users', [GoogleAuthController::class, 'getAllUsers']);
-Route::get('/users/{id}', [GoogleAuthController::class, 'getUserDetails']);
 
-Route::middleware(['auth:sanctum'])->post('/auth/validate', [GoogleAuthController::class, 'validateToken']);
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/auth/validate', [GoogleAuthController::class, 'validateToken']);
+    Route::post('/auth/logout', [GoogleAuthController::class, 'logout']);
 
-// -------------------- COURSES --------------------
-Route::post('/courses', [CourseController::class, 'store']);
-Route::get('/courses/instructor/{id}', [CourseController::class, 'getCoursesByInstructor']);
-Route::post('/courses/join', [CourseController::class, 'joinCourse']);
-Route::put('/courses/{course}', [CourseController::class, 'update']);             // ✅ update course
-Route::delete('/courses/{course}', [CourseController::class, 'destroy']);        // ✅ delete course
-Route::put('/courses/{id}/status', [CourseController::class, 'updateCourseStatus']); // keep if you want status toggle
+    // User directory and role management are administrator-only.
+    Route::get('/users', [GoogleAuthController::class, 'getAllUsers'])->middleware('role:admin');
+    Route::get('/users/{id}', [GoogleAuthController::class, 'getUserDetails']);
+    Route::put('/users/{id}/role', [AdminController::class, 'updateUserRole'])->middleware('role:admin');
 
-// -------------------- SESSIONS --------------------
-Route::post('/sessions', [SessionController::class, 'createSession']);
-Route::get('/sessions/course/{id}', [SessionController::class, 'getCoursesByCourse']);
-Route::put('/sessions/{id}/status', [SessionController::class, 'updateSessionStatus']);
+    // Instructor and administrator operations.
+    Route::middleware('role:instructor,admin')->group(function () {
+        Route::post('/courses', [CourseController::class, 'store']);
+        Route::get('/courses/instructor/{id}', [CourseController::class, 'getCoursesByInstructor']);
+        Route::put('/courses/{course}', [CourseController::class, 'update']);
+        Route::delete('/courses/{course}', [CourseController::class, 'destroy']);
+        Route::put('/courses/{id}/status', [CourseController::class, 'updateCourseStatus']);
 
-// -------------------- ENROLLMENTS --------------------
-Route::get('/courses/enrolled/{id}', [EnrolledController::class, 'getCoursesByEnroll']);
+        Route::post('/sessions', [SessionController::class, 'createSession']);
+        Route::put('/sessions/{id}/status', [SessionController::class, 'updateSessionStatus']);
 
-// -------------------- ATTENDANCE --------------------
-Route::post('/sessions/{sessionId}/attendance', [AttendanceController::class, 'markAttendance']);
-Route::get('/sessions/{sessionId}/attendance', [AttendanceController::class, 'getAttendanceBySession']);
-Route::get('/courses/{courseId}/attendance-report', [AttendanceController::class, 'getStudentAttendanceReportByCourse']);
-Route::get('/students/{studentId}/attendance-summary', [AttendanceController::class, 'getStudentAttendanceSummary']);
+        Route::get('/sessions/{sessionId}/attendance', [AttendanceController::class, 'getAttendanceBySession']);
+        Route::get('/courses/{courseId}/attendance-report', [AttendanceController::class, 'getStudentAttendanceReportByCourse']);
+        Route::get('/courses/{courseId}/students-with-attendance', [CourseController::class, 'getCourseStudentsWithAttendance']);
+        Route::post('/students/{studentId}/course/{courseId}/mark', [CourseController::class, 'updateStudentMark']);
+        Route::post('/courses/{courseId}/save-all-marks', [CourseController::class, 'saveAllMarks']);
+    });
 
-// -------------------- MARKS --------------------
-Route::get('/courses/{courseId}/students-with-attendance', [CourseController::class, 'getCourseStudentsWithAttendance']);
-Route::post('/students/{studentId}/course/{courseId}/mark', [CourseController::class, 'updateStudentMark']); // ✅ POST instead of PUT
-Route::post('/courses/{courseId}/save-all-marks', [CourseController::class, 'saveAllMarks']); 
-// -------------------- ADMIN --------------------
-Route::put('/users/{id}/role', [AdminController::class, 'updateUserRole']);
+    // Session schedules are visible to enrolled students and course staff.
+    Route::get('/sessions/course/{id}', [SessionController::class, 'getCoursesByCourse'])
+        ->middleware('role:student,instructor,admin');
+
+    // Student operations.
+    Route::middleware('role:student')->group(function () {
+        Route::post('/courses/join', [CourseController::class, 'joinCourse']);
+        Route::get('/courses/enrolled/{id}', [EnrolledController::class, 'getCoursesByEnroll']);
+        Route::post('/sessions/{sessionId}/attendance', [AttendanceController::class, 'markAttendance']);
+        Route::get('/students/{studentId}/attendance-summary', [AttendanceController::class, 'getStudentAttendanceSummary']);
+    });
+});

@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { apiFetch } from "../Utility/api";
 import { motion } from "framer-motion";
 import { NavLink, useNavigate } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
@@ -23,7 +24,7 @@ const SignIn = ({ setIsSignedIn }) => {
 
   const handleGoogleSuccess = async (credentialResponse) => {
     try {
-      const response = await fetch("http://127.0.0.1:8000/api/auth/google", {
+      const response = await apiFetch("/auth/google", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

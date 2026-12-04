@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { apiFetch } from "../Utility/api";
 import Std_Sidebar from "./Std_Sidebar";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
@@ -15,7 +16,7 @@ const Joined_Courses = () => {
   
   const fetchEnrolledCourses = async () => {
     try {
-      const res = await fetch(`http://localhost:8000/api/courses/enrolled/${studentId}`);
+      const res = await apiFetch(`/courses/enrolled/${studentId}`);
       if (!res.ok) {
         throw new Error("Failed to fetch enrolled courses");
       }

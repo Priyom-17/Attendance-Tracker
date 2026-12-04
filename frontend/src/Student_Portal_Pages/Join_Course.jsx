@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { apiFetch } from "../Utility/api";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import Std_Sidebar from "./Std_Sidebar";
@@ -17,14 +18,13 @@ const Join_Course = () => {
     }
     
     try {
-      const res = await fetch("http://localhost:8000/api/courses/join", {
+      const res = await apiFetch("/courses/join", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
           unique_code: uniqueId,
-          student_id: localStorage.getItem("userId"),
         }),
       });
 
