@@ -6,25 +6,21 @@ use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrolledController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\AttendanceController;
-use App\Http\Middleware\Authenticate;
-use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Support\Facades\Route;
 
 // Google ID-token exchange is the only unauthenticated application API route.
 Route::post('/auth/google', [GoogleAuthController::class, 'handleGoogleCallback']);
 
-Route::middleware([Authenticate::class . ':sanctum'])->group(function () {
+Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/validate', [GoogleAuthController::class, 'validateToken']);
 
     // User directory and role management are administrator-only.
-    Route::get('/users', [GoogleAuthController::class, 'getAllUsers'])
-        ->middleware(RoleMiddleware::class . ':admin');
+    Route::get('/users', [GoogleAuthController::class, 'getAllUsers'])->middleware('role:admin');
     Route::get('/users/{id}', [GoogleAuthController::class, 'getUserDetails']);
-    Route::put('/users/{id}/role', [AdminController::class, 'updateUserRole'])
-        ->middleware(RoleMiddleware::class . ':admin');
+    Route::put('/users/{id}/role', [AdminController::class, 'updateUserRole'])->middleware('role:admin');
 
     // Instructor and administrator operations.
-    Route::middleware(RoleMiddleware::class . ':instructor,admin')->group(function () {
+    Route::middleware('role:instructor,admin')->group(function () {
         Route::post('/courses', [CourseController::class, 'store']);
         Route::get('/courses/instructor/{id}', [CourseController::class, 'getCoursesByInstructor']);
         Route::put('/courses/{course}', [CourseController::class, 'update']);
@@ -43,10 +39,10 @@ Route::middleware([Authenticate::class . ':sanctum'])->group(function () {
 
     // Session schedules are visible to enrolled students and course staff.
     Route::get('/sessions/course/{id}', [SessionController::class, 'getCoursesByCourse'])
-        ->middleware(RoleMiddleware::class . ':student,instructor,admin');
+        ->middleware('role:student,instructor,admin');
 
     // Student operations.
-    Route::middleware(RoleMiddleware::class . ':student')->group(function () {
+    Route::middleware('role:student')->group(function () {
         Route::post('/courses/join', [CourseController::class, 'joinCourse']);
         Route::get('/courses/enrolled/{id}', [EnrolledController::class, 'getCoursesByEnroll']);
         Route::post('/sessions/{sessionId}/attendance', [AttendanceController::class, 'markAttendance']);
