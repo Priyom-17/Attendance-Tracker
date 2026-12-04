@@ -25,10 +25,17 @@ class GoogleAuthController extends Controller
 
     public function getUserDetails($id)
     {
+        $requestingUser = request()->user();
+
+        abort_unless(
+            $requestingUser->role === 'admin' || (int) $requestingUser->id === (int) $id,
+            403
+        );
+
         $user = User::find($id);
 
-        if ($user == null) {
-            return response()->json(['success' => false, 'message' => 'User not found']);
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'User not found'], 404);
         }
 
         return response()->json(['success' => true, 'data' => $user]);
