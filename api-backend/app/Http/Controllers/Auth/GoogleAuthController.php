@@ -59,7 +59,7 @@ class GoogleAuthController extends Controller
 
     public function validateToken(Request $request)
 {
-    $user = $request->user();
+    $user = $request->user('sanctum');
 
     if ($user) {
         return response()->json(['success' => true, 'user' => $user]);
