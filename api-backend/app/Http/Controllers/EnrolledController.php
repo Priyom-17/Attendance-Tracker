@@ -16,6 +16,7 @@ class EnrolledController extends Controller
 
     public function getCoursesByEnroll($id)
     {
+        abort_unless((int) request()->user()->id === (int) $id, 403);
         $enrollments = $this->enrolledService->getCoursesByEnroll($id);
 
         // Transform response to include course details directly
