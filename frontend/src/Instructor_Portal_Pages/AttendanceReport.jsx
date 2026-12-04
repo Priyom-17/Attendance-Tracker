@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { apiFetch } from "../Utility/api";
 import Ins_Sidebar from "./Ins_Sidebar";
 import { useParams } from "react-router-dom";
 import jsPDF from "jspdf";
@@ -13,8 +14,8 @@ const AttendanceReport = () => {
   useEffect(() => {
     const fetchAttendanceReport = async () => {
       try {
-        const response = await fetch(
-          `http://localhost:8000/api/courses/${params.id}/attendance-report`
+        const response = await apiFetch(
+          `/courses/${params.id}/attendance-report`
         );
 
         if (!response.ok) {
