@@ -24,6 +24,7 @@
 - Registered Laravel authentication and session service providers.
 - Google ID-token authentication now requires a verified email, preserves existing account roles, avoids overwriting passwords on every sign-in, and rejects conflicting Google/local account links.
 - New Google-authenticated accounts receive the default `student` role.
+- Added a CLI-only, confirmation-protected command to bootstrap the first administrator from an existing verified Google account.
 - Private API routes use Sanctum authentication and role middleware.
 - Personal access tokens expire after seven days, and sign-out revokes the current token.
 
