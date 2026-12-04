@@ -1,4 +1,5 @@
 import React from "react";
+import { apiFetch } from "../Utility/api";
 import Ins_Sidebar from "./Ins_Sidebar";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
@@ -54,7 +55,7 @@ const Create_Session = () => {
     };
 
     try {
-      const res = await fetch("http://localhost:8000/api/sessions", {
+      const res = await apiFetch("/sessions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formattedData),
