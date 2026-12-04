@@ -2,6 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\Attendance;
+use App\Models\Course;
+use App\Models\Enrollment;
+use App\Models\Session;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -44,5 +48,113 @@ class ApiAuthorizationTest extends TestCase
             ->assertForbidden();
 
         $this->assertSame('student', $target->fresh()->role);
+    }
+
+    public function test_user_can_read_own_profile_but_not_another_users_profile()
+    {
+        $student = User::factory()->create(['role' => 'student']);
+        $otherStudent = User::factory()->create(['role' => 'student']);
+
+        $this->actingAs($student, 'sanctum')
+            ->getJson('/api/users/'.$student->id)
+            ->assertOk();
+
+        $this->actingAs($student, 'sanctum')
+            ->getJson('/api/users/'.$otherStudent->id)
+            ->assertForbidden();
+    }
+
+    public function test_instructor_cannot_modify_another_instructors_course()
+    {
+        $owner = User::factory()->create(['role' => 'instructor']);
+        $otherInstructor = User::factory()->create(['role' => 'instructor']);
+        $course = Course::create([
+            'course_no' => 'CSE101',
+            'course_title' => 'Introduction to Computing',
+            'status' => 'active',
+            'instructor_id' => $owner->id,
+            'unique_code' => 'CODE_OWNER1',
+        ]);
+
+        $this->actingAs($otherInstructor, 'sanctum')
+            ->putJson('/api/courses/'.$course->id, ['course_title' => 'Unauthorized edit'])
+            ->assertForbidden();
+
+        $this->assertSame('Introduction to Computing', $course->fresh()->course_title);
+    }
+
+    public function test_course_enrollment_uses_authenticated_student_identity()
+    {
+        $student = User::factory()->create(['role' => 'student']);
+        $otherStudent = User::factory()->create(['role' => 'student']);
+        $instructor = User::factory()->create(['role' => 'instructor']);
+        $course = Course::create([
+            'course_no' => 'CSE102',
+            'course_title' => 'Data Structures',
+            'status' => 'active',
+            'instructor_id' => $instructor->id,
+            'unique_code' => 'CODE_JOIN01',
+        ]);
+
+        $this->actingAs($student, 'sanctum')
+            ->postJson('/api/courses/join', [
+                'unique_code' => 'CODE_JOIN01',
+                'student_id' => $otherStudent->id,
+            ])
+            ->assertCreated();
+
+        $this->assertDatabaseHas('enrollments', [
+            'course_id' => $course->id,
+            'student_id' => $student->id,
+        ]);
+
+        $this->assertDatabaseMissing('enrollments', [
+            'course_id' => $course->id,
+            'student_id' => $otherStudent->id,
+        ]);
+    }
+
+    public function test_attendance_is_marked_for_authenticated_student_not_submitted_student_id()
+    {
+        $student = User::factory()->create(['role' => 'student']);
+        $otherStudent = User::factory()->create(['role' => 'student']);
+        $instructor = User::factory()->create(['role' => 'instructor']);
+        $course = Course::create([
+            'course_no' => 'CSE103',
+            'course_title' => 'Database Systems',
+            'status' => 'active',
+            'instructor_id' => $instructor->id,
+            'unique_code' => 'CODE_ATTEND1',
+        ]);
+        $enrollment = Enrollment::create([
+            'course_id' => $course->id,
+            'student_id' => $student->id,
+        ]);
+        $session = Session::create([
+            'date' => now()->toDateString(),
+            'start_time' => '09:00:00',
+            'end_time' => '10:00:00',
+            'status' => 'active',
+            'course_id' => $course->id,
+        ]);
+
+        $this->actingAs($student, 'sanctum')
+            ->postJson('/api/sessions/'.$session->id.'/attendance', [
+                'student_id' => $otherStudent->id,
+                'students_id' => 'STUDENT-001',
+            ])
+            ->assertCreated();
+
+        $this->assertDatabaseHas('attendances', [
+            'session_id' => $session->id,
+            'enrollment_id' => $enrollment->id,
+            'students_id' => 'STUDENT-001',
+            'present' => 1,
+        ]);
+
+        $this->assertDatabaseMissing('attendances', [
+            'session_id' => $session->id,
+            'enrollment_id' => 999999,
+        ]);
     }
 }
