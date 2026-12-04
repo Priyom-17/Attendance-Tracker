@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Attendance;
+use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Session;
 use App\Services\AttendanceService;
@@ -21,26 +22,24 @@ class AttendanceController extends Controller
     public function markAttendance(Request $request, $sessionId)
     {
         $request->validate([
-            'student_id' => 'required|exists:users,id',
-            'students_id' => 'required|string|max:255', // Ensure valid student ID format
+            'students_id' => 'required|string|max:255',
         ]);
 
-        // Check if session exists and is active
         $session = Session::find($sessionId);
         if (!$session || $session->status !== 'active') {
             return response()->json(['status' => false, 'message' => 'Session not found or inactive'], 400);
         }
 
-        // Check if student is enrolled in this session's course
+        // The authenticated account is the source of truth for student identity.
+        $student = $request->user();
         $enrollment = Enrollment::where('course_id', $session->course_id)
-            ->where('student_id', $request->student_id)
+            ->where('student_id', $student->id)
             ->first();
 
         if (!$enrollment) {
-            return response()->json(['status' => false, 'message' => 'Student is not enrolled in this course'], 400);
+            return response()->json(['status' => false, 'message' => 'Student is not enrolled in this course'], 403);
         }
 
-        // Check if attendance already exists
         $existingAttendance = Attendance::where([
             'session_id' => $sessionId,
             'enrollment_id' => $enrollment->id,
@@ -50,11 +49,10 @@ class AttendanceController extends Controller
             return response()->json(['status' => false, 'message' => 'Attendance already marked'], 409);
         }
 
-        // Mark attendance
         $attendance = $this->attendanceService->markAttendance(
             $sessionId,
             $enrollment->id,
-            $request->students_id, // Pass students_id
+            $request->input('students_id'),
             true
         );
 
@@ -69,6 +67,10 @@ class AttendanceController extends Controller
     // Get attendance by session
     public function getAttendanceBySession($sessionId)
     {
+        $session = Session::findOrFail($sessionId);
+        $course = Course::findOrFail($session->course_id);
+        $this->authorizeCourseInstructor($course);
+
         $attendance = $this->attendanceService->getAttendanceBySession($sessionId);
 
         return response()->json([
@@ -80,8 +82,7 @@ class AttendanceController extends Controller
 
     public function getStudentAttendanceReportByCourse($courseId)
     {
-        // Fetch the specific course with its sessions and attendances
-        $course = \App\Models\Course::with('sessions.attendances')->find($courseId);
+        $course = Course::with('sessions.attendances')->find($courseId);
 
         if (!$course) {
             return response()->json([
@@ -90,22 +91,21 @@ class AttendanceController extends Controller
             ], 404);
         }
 
+        $this->authorizeCourseInstructor($course);
         $studentsAttendance = [];
 
-        // Loop through each session of the course
         foreach ($course->sessions as $session) {
             foreach ($session->attendances as $attendance) {
-                // Count attendance per unique students_id
                 if (!isset($studentsAttendance[$attendance->students_id])) {
                     $studentsAttendance[$attendance->students_id] = 0;
                 }
+
                 if ($attendance->present) {
                     $studentsAttendance[$attendance->students_id] += 1;
                 }
             }
         }
 
-        // Sort by students_id in ascending order
         ksort($studentsAttendance);
 
         return response()->json([
@@ -121,6 +121,8 @@ class AttendanceController extends Controller
 
     public function getStudentAttendanceSummary($studentId)
     {
+        abort_unless((int) request()->user()->id === (int) $studentId, 403);
+
         try {
             // Get all enrollments for the student
             $enrollments = Enrollment::with(['course.sessions.attendances'])
@@ -206,5 +208,14 @@ class AttendanceController extends Controller
         }
     }
 
+    private function authorizeCourseInstructor(Course $course)
+    {
+        $user = request()->user();
 
+        abort_unless(
+            $user->role === 'admin' ||
+            ($user->role === 'instructor' && (int) $course->instructor_id === (int) $user->id),
+            403
+        );
+    }
 }
