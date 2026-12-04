@@ -57,6 +57,20 @@ class GoogleAuthController extends Controller
         return response()->json(['user' => $user, 'token' => $token, 'role' => $user->role]);
     }
 
+    public function logout(Request $request)
+    {
+        $token = $request->user('sanctum')->currentAccessToken();
+
+        if ($token && method_exists($token, 'delete')) {
+            $token->delete();
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Signed out successfully',
+        ]);
+    }
+
     public function validateToken(Request $request)
 {
     $user = $request->user('sanctum');
