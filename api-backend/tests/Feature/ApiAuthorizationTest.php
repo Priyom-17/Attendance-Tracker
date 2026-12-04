@@ -107,6 +107,33 @@ class ApiAuthorizationTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_new_sessions_are_always_created_active()
+    {
+        $instructor = User::factory()->create(['role' => 'instructor']);
+        $course = Course::create([
+            'course_no' => 'CSE104',
+            'course_title' => 'Operating Systems',
+            'status' => 'active',
+            'instructor_id' => $instructor->id,
+            'unique_code' => 'CODE_SESSION1',
+        ]);
+
+        $this->actingAs($instructor, 'sanctum')
+            ->postJson('/api/sessions', [
+                'date' => now()->toDateString(),
+                'start_time' => '09:00:00',
+                'end_time' => '10:00:00',
+                'status' => 'ended',
+                'course_id' => $course->id,
+            ])
+            ->assertCreated();
+
+        $this->assertDatabaseHas('sessions', [
+            'course_id' => $course->id,
+            'status' => 'active',
+        ]);
+    }
+
     public function test_instructor_cannot_modify_another_instructors_course()
     {
         $owner = User::factory()->create(['role' => 'instructor']);
