@@ -124,18 +124,14 @@ class CourseController extends Controller
         }
 
         $studentId = (int) $request->user('sanctum')->id;
-        $existingEnrollment = Enrollment::where('course_id', $course->id)
-            ->where('student_id', $studentId)
-            ->exists();
-
-        if ($existingEnrollment) {
-            return response()->json(['status' => false, 'message' => 'You have already joined this course'], 409);
-        }
-
-        Enrollment::create([
+        $enrollment = Enrollment::firstOrCreate([
             'course_id' => $course->id,
             'student_id' => $studentId,
         ]);
+
+        if (!$enrollment->wasRecentlyCreated) {
+            return response()->json(['status' => false, 'message' => 'You have already joined this course'], 409);
+        }
 
         return response()->json(['status' => true, 'message' => 'Successfully joined the course'], 201);
     }
