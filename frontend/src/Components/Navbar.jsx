@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { MdMenu } from "react-icons/md";
+import { apiFetch } from "../Utility/api";
 import ResponsiveMenu from "./ResponsiveMenu";
 import { motion } from "framer-motion";
 import { Link, NavLink, useNavigate } from "react-router-dom";
@@ -28,6 +29,12 @@ const Navbar = ({ isSignedIn, setIsSignedIn }) => {
   }, []);
 
   const handleSignOut = () => {
+    if (localStorage.getItem("token")) {
+      apiFetch("/auth/logout", { method: "POST" }).catch((error) => {
+        console.error("Failed to revoke sign-in token:", error);
+      });
+    }
+
     setIsSignedIn(false);
     localStorage.removeItem("token");
     localStorage.removeItem("role");
