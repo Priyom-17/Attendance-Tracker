@@ -175,7 +175,7 @@ npm ci
 npm run build
 ```
 
-The latest successful CI verification recorded 13 passing Laravel tests, a successful frontend production build, successful migrations, and a successful full migration rollback/rebuild.
+The latest successful CI verification recorded 16 passing Laravel tests, a successful frontend production build, successful migrations, and a successful full migration rollback/rebuild.
 
 ## Environment and deployment notes
 
