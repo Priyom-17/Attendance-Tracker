@@ -229,6 +229,8 @@ class CourseController extends Controller
                 ]
             ]);
 
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -299,6 +301,8 @@ class CourseController extends Controller
                 'data' => $studentMark
             ]);
 
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+            throw $e;
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
@@ -373,6 +377,8 @@ class CourseController extends Controller
                     'mark_out_of' => $studentMark->mark_out_of
                 ];
 
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+            throw $e;
             } catch (\Exception $e) {
                 $errors[] = "Error saving mark for student index {$index}: " . $e->getMessage();
             }
@@ -396,6 +402,8 @@ class CourseController extends Controller
             'message' => 'Validation failed',
             'errors' => $e->errors()
         ], 422);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+            throw $e;
     } catch (\Exception $e) {
         return response()->json([
             'status' => false,
