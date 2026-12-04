@@ -56,6 +56,10 @@ class AttendanceController extends Controller
             true
         );
 
+        if (!$attendance->wasRecentlyCreated) {
+            return response()->json(['status' => false, 'message' => 'Attendance already marked'], 409);
+        }
+
         return response()->json([
             'status' => true,
             'message' => 'Attendance marked successfully',
