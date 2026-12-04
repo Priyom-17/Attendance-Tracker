@@ -1,81 +1,74 @@
-# Attendance Tracker — development status
+# Attendance Tracker — engineering status
 
-## Project objective
+## Repository baseline
 
-Stabilize and complete the existing Laravel 8 API and React/Vite application without replacing the existing product or removing working workflows.
+- Repository: `Priyom-17/Attendance-Tracker`
+- Protected working branch: `agent/phase-1-stabilization`
+- Production/default branch: `main` (left unchanged)
+- Backend: Laravel 8, PHP, Sanctum, Eloquent, MySQL, Google API Client
+- Frontend: React 18, Vite 6, React Router, Tailwind CSS, Google OAuth
 
-## Current repository baseline
+## Implemented in this development branch
 
-- Backend: Laravel 8, Sanctum, Socialite/Google token verification, Eloquent.
-- Frontend: React 18, Vite 6, React Router, Google OAuth.
-- Database: relational schema represented by Laravel migrations.
-- Existing product areas: Google sign-in, student/instructor/admin portals, courses, enrollments, sessions, attendance, reports, and marks.
+### Build and repository automation
+- Added GitHub Actions CI for Laravel migrations/tests and the React production build.
+- Added a dedicated development branch and this engineering status document.
+- Added a centralized frontend API client using `VITE_API_BASE_URL`.
+- Added frontend and backend environment examples.
 
-## Confirmed high-priority findings
+### Database and authentication fixes
+- Added the missing `google_id` and `avatar` user columns through a new forward migration.
+- Added those fields to the User model's mass-assignable attributes.
+- Corrected rollback behavior for the users and courses migrations.
+- Registered Laravel authentication and session service providers.
+- Restored standard Laravel web route loading and middleware groups.
+- Added a minimal API health response at `GET /`.
+- Google ID-token authentication now requires a verified email, preserves existing account roles, avoids overwriting passwords on every sign-in, and rejects conflicting Google/local account links.
+- New Google-authenticated accounts receive the default `student` role.
 
-1. Most API routes in `api-backend/routes/api.php` are not inside authenticated route groups. Only token validation uses `auth:sanctum`.
-2. User listing and user-detail endpoints expose account data without visible authorization.
-3. Course creation trusts a client-supplied instructor ID; joining a course trusts a client-supplied student ID.
-4. Admin role changes are not protected by an admin authorization check.
-5. Attendance marking trusts a client-supplied student ID and manually supplied student identifier.
-6. Course update/delete controller methods are empty, while the frontend exposes these operations.
-7. `CourseController::store()` calls `CourseService::store()`, but that method is absent.
-8. Google sign-in currently creates a token, but role assignment and existing-account linking need a security review.
-9. The frontend hardcodes the API URL to localhost and stores authorization state in localStorage.
-10. The test suite currently contains only framework/example tests; there are no meaningful feature tests for authorization or attendance workflows.
-11. The courses migration has an incorrect rollback implementation; enrollment and attendance tables lack database-level duplicate prevention.
-12. No GitHub Actions workflow currently exists.
+### API security and business logic
+- Protected private API routes with Sanctum authentication and role middleware.
+- Restricted user directory and role management to administrators.
+- Restricted user profile reads to the account owner or an administrator.
+- Added instructor ownership checks for course and session operations.
+- Derived student identity from the authenticated Sanctum principal when joining a course or marking attendance.
+- Implemented previously empty course update and delete operations.
+- Added the missing course creation service method.
+- Corrected the exception handler so HTTP errors retain their real status codes and exception traces are not returned unconditionally.
+- Added token revocation on sign-out and configured a seven-day personal access token lifetime.
 
-## Delivery sequence
+### Automated tests
+Feature tests now cover:
+- Unauthenticated access to administrator endpoints.
+- Role restrictions for student and administrator operations.
+- User profile ownership.
+- Instructor course ownership.
+- Student identity spoofing during enrollment and attendance.
+- Personal access token revocation on sign-out.
 
-### Phase 1 — Stabilization and safety
-- Add continuous integration for the existing backend and frontend.
-- Establish repeatable setup and test instructions.
-- Inventory routes, models, migrations, frontend API calls, and role workflows.
-- Preserve `main`; work only on a dedicated development branch.
+## Verification status
 
-### Phase 2 — Authentication and authorization
-- Define an explicit role/permission matrix.
-- Protect all private API routes server-side.
-- Derive user identity from the authenticated principal, never from trusted client-supplied IDs.
-- Restrict administrator and instructor actions by role and resource ownership.
-- Review Google token validation and account linking.
-- Add negative tests for unauthenticated and cross-role access.
+The CI run before the latest sign-out and migration-rollback additions completed successfully:
+- Laravel migrations and tests: passed.
+- React production build: passed.
 
-### Phase 3 — Data integrity and business logic
-- Implement missing course service methods and update/delete operations.
-- Add safe duplicate-enrollment and duplicate-attendance constraints.
-- Correct migration rollback behavior using new forward migrations where appropriate.
-- Validate session lifecycle, mark ranges, and attendance calculations.
-- Use transactions for multi-record operations.
+The additional sign-out test and full migration rollback/rebuild CI step have been added since that run and still require a fresh successful CI result.
 
-### Phase 4 — Frontend integration and UX
-- Centralize API base URL configuration using environment variables.
-- Reconcile frontend authentication state with server validation.
-- Protect student and instructor routes as well as administrator routes.
-- Improve loading, empty, validation, and error states.
-- Preserve the existing visual identity and workflows.
+## Remaining work
 
-### Phase 5 — Verification
-- Add backend feature tests and frontend checks.
-- Run CI on every pull request.
-- Test migrations from a clean database.
-- Perform a manual end-to-end walkthrough with test accounts.
+1. Confirm the latest CI run, including token revocation and migration rollback/rebuild.
+2. Audit and safely add database uniqueness constraints for enrollments and attendance. Existing data must be checked before any potentially destructive constraint migration.
+3. Complete a frontend route-guard and error-state review.
+4. Review bulk mark updates for transaction safety and validate attendance/report calculations.
+5. Confirm the Google Cloud OAuth client is still accessible and configure matching frontend/backend client IDs.
+6. Run a manual end-to-end test with real development credentials and a clean MySQL database.
+7. Prepare a deployment target, production environment configuration, and rollback plan.
+8. Complete the public README, screenshots, architecture notes, and truthful contribution summary after runtime verification.
 
-### Phase 6 — Deployment and portfolio
-- Document environment variables without committing secrets.
-- Select hosting and database providers.
-- Deploy staging first, then production.
-- Add architecture, setup, API, screenshots, and contribution documentation.
+## Safety and release rules
 
-## Safety rules
-
-- Never commit real credentials, OAuth secrets, database passwords, or production tokens.
-- Never run destructive migrations against a real database without a backup and explicit approval.
-- Never deploy or merge to `main` without review.
-- Keep changes small and reviewable; do not rewrite the application wholesale.
-- Report tests as passed only when CI or a reproducible local run confirms them.
-
-## Current status
-
-This document records a source-level audit and intended plan. Runtime builds, database migration tests, and end-to-end tests have not yet been executed.
+- All work remains on `agent/phase-1-stabilization`; `main` is not modified.
+- Never commit real OAuth secrets, database passwords, access tokens, or production environment files.
+- Never run destructive migrations against production without a verified backup and explicit approval.
+- A successful build is not the same as a complete end-to-end test.
+- Do not claim production readiness or deployment until those steps have been performed and verified.
