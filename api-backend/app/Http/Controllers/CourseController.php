@@ -19,7 +19,7 @@ class CourseController extends Controller
 
     public function getCoursesByInstructor($id)
     {
-        $user = request()->user();
+        $user = request()->user('sanctum');
         abort_unless($user->role === 'admin' || (int) $user->id === (int) $id, 403);
 
         $courses = $this->courseService->getCoursesByInstructor($id);
@@ -45,7 +45,7 @@ class CourseController extends Controller
     // Inserting course
     public function store(Request $request)
     {
-        $user = $request->user();
+        $user = $request->user('sanctum');
         $rules = [
             'course_no' => 'required|string|max:255',
             'course_title' => 'required|string|max:255',
@@ -414,7 +414,7 @@ class CourseController extends Controller
 
     private function authorizeCourseInstructor(Course $course)
     {
-        $user = request()->user();
+        $user = request()->user('sanctum');
 
         abort_unless(
             $user->role === 'admin' ||
