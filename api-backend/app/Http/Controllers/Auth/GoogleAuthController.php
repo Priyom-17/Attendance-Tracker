@@ -25,7 +25,7 @@ class GoogleAuthController extends Controller
 
     public function getUserDetails($id)
     {
-        $requestingUser = request()->user();
+        $requestingUser = request()->user('sanctum');
 
         abort_unless(
             $requestingUser->role === 'admin' || (int) $requestingUser->id === (int) $id,
