@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { apiFetch } from "../Utility/api";
 import Ins_Sidebar from "./Ins_Sidebar";
 import Courses from "./Courses";
 import { motion } from "framer-motion";
@@ -17,8 +18,8 @@ const Ins_Courses = () => {
     }
 
     try {
-      const res = await fetch(
-        `http://localhost:8000/api/courses/instructor/${instructorId}`
+      const res = await apiFetch(
+        `/courses/instructor/${instructorId}`
       );
       const result = await res.json();
       const activeCourses = result.data.filter((c) => c.status === "active");
@@ -35,8 +36,8 @@ const Ins_Courses = () => {
   // Function to handle ending a course
   const handleEndCourse = async (courseId) => {
     try {
-      const res = await fetch(
-        `http://localhost:8000/api/courses/${courseId}/status`,
+      const res = await apiFetch(
+        `/courses/${courseId}/status`,
         {
           method: "PUT",
           headers: {
