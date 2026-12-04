@@ -50,7 +50,7 @@
 
 <badge>Latest successful CI run</badge>
 
-- Laravel backend tests: **13 passed**
+- Laravel backend tests: **16 passed**
 - Frontend production build: **passed**
 - Database migrations: **passed**
 - Full migration rollback and rebuild: **passed**
@@ -59,12 +59,12 @@ The CI workflow runs on pushes to the working branch pattern and on pull request
 
 ## Remaining work
 
-1. Audit existing database data before adding database-level uniqueness constraints for enrollments and attendance.
+1. Review any duplicate-data preflight failure before deployment; the migration refuses to delete or silently reconcile existing rows.
 2. Review frontend loading, validation, empty, and error states and complete responsive UI verification.
 3. Review bulk mark updates for transaction safety and further validate attendance/report calculations.
 4. Confirm the Google Cloud OAuth client is still accessible and configure matching frontend/backend client IDs using [GOOGLE_OAUTH_SETUP.md](GOOGLE_OAUTH_SETUP.md).
 5. Decide how the manually entered external Student ID should be verified. Attendance is tied to the authenticated enrollment, but the separate report label is still supplied by the student and is not checked against a trusted profile field.
-6. Wire the current presentation-only student/instructor sign-up screens to the actual Google sign-in and role-provisioning flow.
+6. Add an instructor access-request workflow if desired; student sign-up now links to the actual Google sign-in, while instructor access is admin-provisioned.
 7. Run a manual end-to-end test with real development credentials and a clean MySQL database.
 8. Select a deployment target, configure production environment values, and prepare a rollback plan.
 9. Complete screenshots, architecture notes, and a truthful technical contribution summary after runtime verification.
