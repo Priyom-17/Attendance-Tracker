@@ -13,6 +13,7 @@ Route::post('/auth/google', [GoogleAuthController::class, 'handleGoogleCallback'
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/validate', [GoogleAuthController::class, 'validateToken']);
+    Route::post('/auth/logout', [GoogleAuthController::class, 'logout']);
 
     // User directory and role management are administrator-only.
     Route::get('/users', [GoogleAuthController::class, 'getAllUsers'])->middleware('role:admin');
