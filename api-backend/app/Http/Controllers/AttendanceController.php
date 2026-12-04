@@ -31,7 +31,7 @@ class AttendanceController extends Controller
         }
 
         // The authenticated account is the source of truth for student identity.
-        $student = $request->user();
+        $student = $request->user('sanctum');
         $enrollment = Enrollment::where('course_id', $session->course_id)
             ->where('student_id', $student->id)
             ->first();
@@ -121,7 +121,7 @@ class AttendanceController extends Controller
 
     public function getStudentAttendanceSummary($studentId)
     {
-        abort_unless((int) request()->user()->id === (int) $studentId, 403);
+        abort_unless((int) request()->user('sanctum')->id === (int) $studentId, 403);
 
         try {
             // Get all enrollments for the student
@@ -210,7 +210,7 @@ class AttendanceController extends Controller
 
     private function authorizeCourseInstructor(Course $course)
     {
-        $user = request()->user();
+        $user = request()->user('sanctum');
 
         abort_unless(
             $user->role === 'admin' ||
