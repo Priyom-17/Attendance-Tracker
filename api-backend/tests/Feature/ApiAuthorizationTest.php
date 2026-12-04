@@ -13,6 +13,22 @@ class ApiAuthorizationTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_logout_revokes_the_current_personal_access_token()
+    {
+        $user = User::factory()->create(['role' => 'student']);
+        $plainTextToken = $user->createToken('test-token')->plainTextToken;
+
+        $this->withToken($plainTextToken)
+            ->postJson('/api/auth/logout')
+            ->assertOk()
+            ->assertJsonPath('success', true);
+
+        $this->assertDatabaseMissing('personal_access_tokens', [
+            'tokenable_id' => $user->id,
+            'name' => 'test-token',
+        ]);
+    }
+
     public function test_user_directory_requires_authentication()
     {
         $this->getJson('/api/users')->assertUnauthorized();
