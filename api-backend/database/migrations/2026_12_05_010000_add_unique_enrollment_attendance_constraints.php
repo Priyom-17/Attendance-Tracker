@@ -28,27 +28,19 @@ class AddUniqueEnrollmentAttendanceConstraints extends Migration
             );
         }
 
+        // Keep standalone indexes for each foreign-key column. MySQL may otherwise
+        // rely on a composite unique index and refuse to drop it during rollback.
+        $this->ensureLeadingIndex('enrollments', 'course_id', 'enrollments_course_id_supporting_index');
+        $this->ensureLeadingIndex('enrollments', 'student_id', 'enrollments_student_id_supporting_index');
+        $this->ensureLeadingIndex('attendances', 'session_id', 'attendances_session_id_supporting_index');
+        $this->ensureLeadingIndex('attendances', 'enrollment_id', 'attendances_enrollment_id_supporting_index');
+
         Schema::table('enrollments', function (Blueprint $table) {
             $table->unique(
                 ['course_id', 'student_id'],
                 'enrollments_course_student_unique'
             );
         });
-
-        // MySQL may use the composite unique index to support the session_id
-        // foreign key. Keep a dedicated supporting index so rollback can safely
-        // remove the composite unique index without breaking that foreign key.
-        $sessionIndexExists = DB::table('information_schema.statistics')
-            ->whereRaw('table_schema = DATABASE()')
-            ->where('table_name', 'attendances')
-            ->where('index_name', 'attendances_session_id_index')
-            ->exists();
-
-        if (!$sessionIndexExists) {
-            Schema::table('attendances', function (Blueprint $table) {
-                $table->index('session_id', 'attendances_session_id_index');
-            });
-        }
 
         Schema::table('attendances', function (Blueprint $table) {
             $table->unique(
@@ -64,11 +56,27 @@ class AddUniqueEnrollmentAttendanceConstraints extends Migration
             $table->dropUnique('attendances_session_enrollment_unique');
         });
 
-        // Keep attendances_session_id_index: it supports the session foreign key
-        // after the composite unique index has been rolled back.
-
         Schema::table('enrollments', function (Blueprint $table) {
             $table->dropUnique('enrollments_course_student_unique');
         });
+
+        // Supporting indexes intentionally remain: they serve the foreign keys
+        // after the composite unique indexes have been rolled back.
+    }
+
+    private function ensureLeadingIndex($tableName, $column, $indexName)
+    {
+        $indexExists = DB::table('information_schema.statistics')
+            ->whereRaw('table_schema = DATABASE()')
+            ->where('table_name', $tableName)
+            ->where('column_name', $column)
+            ->where('seq_in_index', 1)
+            ->exists();
+
+        if (!$indexExists) {
+            Schema::table($tableName, function (Blueprint $table) use ($column, $indexName) {
+                $table->index($column, $indexName);
+            });
+        }
     }
 }
