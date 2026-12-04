@@ -123,7 +123,7 @@ class CourseController extends Controller
             return response()->json(['status' => false, 'message' => 'Course not found or no longer active'], 404);
         }
 
-        $studentId = (int) $request->user()->id;
+        $studentId = (int) $request->user('sanctum')->id;
         $existingEnrollment = Enrollment::where('course_id', $course->id)
             ->where('student_id', $studentId)
             ->exists();
