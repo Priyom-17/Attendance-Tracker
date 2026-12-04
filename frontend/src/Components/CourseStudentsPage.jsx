@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { apiFetch } from "../Utility/api";
 import { useParams, useNavigate } from "react-router-dom";
 import Ins_Sidebar from "../Instructor_Portal_Pages/Ins_Sidebar";
 
@@ -32,8 +33,8 @@ const CourseStudentsPage = () => {
   const fetchCourseStudents = async () => {
     try {
       setLoading(true);
-      const response = await fetch(
-        `http://localhost:8000/api/courses/${courseId}/students-with-attendance`
+      const response = await apiFetch(
+        `/courses/${courseId}/students-with-attendance`
       );
 
       if (!response.ok) {
@@ -91,8 +92,8 @@ const CourseStudentsPage = () => {
       
       console.log('Request data:', requestData); // Debug log
       
-      const response = await fetch(
-        `http://localhost:8000/api/students/${studentId}/course/${courseId}/mark`,
+      const response = await apiFetch(
+        `/students/${studentId}/course/${courseId}/mark`,
         {
           method: 'POST', // Changed from PUT to POST
           headers: {
@@ -145,8 +146,8 @@ const CourseStudentsPage = () => {
 
       console.log('All marks data:', allMarksData); // Debug log
 
-      const response = await fetch(
-        `http://localhost:8000/api/courses/${courseId}/save-all-marks`,
+      const response = await apiFetch(
+        `/courses/${courseId}/save-all-marks`,
         {
           method: 'POST',
           headers: {
