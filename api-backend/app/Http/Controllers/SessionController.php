@@ -21,7 +21,7 @@ class SessionController extends Controller
     public function getCoursesByCourse($id)
     {
         $course = Course::findOrFail($id);
-        $user = request()->user();
+        $user = request()->user('sanctum');
 
         if ($user->role === 'student') {
             abort_unless(
@@ -71,7 +71,7 @@ class SessionController extends Controller
 
     private function authorizeCourseInstructor(Course $course)
     {
-        $user = request()->user();
+        $user = request()->user('sanctum');
 
         abort_unless(
             $user->role === 'admin' ||
