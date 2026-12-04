@@ -9,7 +9,6 @@ import "react-toastify/dist/ReactToastify.css";
 const Attendance = () => {
   const params = useParams();
   const navigate = useNavigate();
-  const userId = localStorage.getItem("userId");
 
   const [studentsId, setStudentsId] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -28,7 +27,6 @@ const Attendance = () => {
       const response = await axios.post(
         apiUrl(`/sessions/${sessionId}/attendance`),
         {
-          student_id: userId,
           students_id: studentsId,
         },
         { headers: authHeaders() }
@@ -71,8 +69,6 @@ const Attendance = () => {
             Give Attendance
           </h2>
           <form onSubmit={handleSubmit}>
-            <input type="hidden" name="student_id" value={userId} />
-
             <div>
               <label className="block mb-1 text-sm font-medium font-roboto">
                 Student ID
