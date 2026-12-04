@@ -15,7 +15,7 @@ class RoleMiddleware
      */
     public function handle(Request $request, Closure $next, ...$roles)
     {
-        $user = $request->user();
+        $user = $request->user('sanctum');
 
         if (!$user) {
             return response()->json(['message' => 'Unauthenticated.'], 401);
