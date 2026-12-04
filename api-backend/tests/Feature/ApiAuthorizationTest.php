@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Attendance;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Session;
@@ -152,9 +151,6 @@ class ApiAuthorizationTest extends TestCase
             'present' => 1,
         ]);
 
-        $this->assertDatabaseMissing('attendances', [
-            'session_id' => $session->id,
-            'enrollment_id' => 999999,
-        ]);
+        $this->assertDatabaseCount('attendances', 1);
     }
 }
