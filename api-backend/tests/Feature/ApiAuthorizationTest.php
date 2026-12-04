@@ -107,6 +107,49 @@ class ApiAuthorizationTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_course_creation_uses_the_authenticated_instructor()
+    {
+        $instructor = User::factory()->create(['role' => 'instructor']);
+        $otherInstructor = User::factory()->create(['role' => 'instructor']);
+
+        $this->actingAs($instructor, 'sanctum')
+            ->postJson('/api/courses', [
+                'course_no' => 'CSE105',
+                'course_title' => 'Computer Networks',
+                'instructor_id' => $otherInstructor->id,
+                'status' => false,
+            ])
+            ->assertCreated();
+
+        $this->assertDatabaseHas('courses', [
+            'course_no' => 'CSE105',
+            'instructor_id' => $instructor->id,
+            'status' => 'active',
+        ]);
+    }
+
+    public function test_instructor_cannot_create_a_session_for_another_instructors_course()
+    {
+        $owner = User::factory()->create(['role' => 'instructor']);
+        $otherInstructor = User::factory()->create(['role' => 'instructor']);
+        $course = Course::create([
+            'course_no' => 'CSE106',
+            'course_title' => 'Software Engineering',
+            'status' => 'active',
+            'instructor_id' => $owner->id,
+            'unique_code' => 'CODE_OWNER2',
+        ]);
+
+        $this->actingAs($otherInstructor, 'sanctum')
+            ->postJson('/api/sessions', [
+                'date' => now()->toDateString(),
+                'start_time' => '11:00:00',
+                'end_time' => '12:00:00',
+                'course_id' => $course->id,
+            ])
+            ->assertForbidden();
+    }
+
     public function test_new_sessions_are_always_created_active()
     {
         $instructor = User::factory()->create(['role' => 'instructor']);
