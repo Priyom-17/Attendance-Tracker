@@ -55,7 +55,8 @@ class SessionService
             ];
         }
 
-        // Create session
+        // A newly created session always starts active; clients cannot create ended sessions.
+        $data['status'] = 'active';
         $session = Session::create($data);
 
         return [
