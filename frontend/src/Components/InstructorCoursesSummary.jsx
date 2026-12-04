@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { apiFetch } from "../Utility/api";
 import { useNavigate } from "react-router-dom";
 
 const InstructorCoursesSummary = ({ instructorId }) => {
@@ -10,8 +11,8 @@ const InstructorCoursesSummary = ({ instructorId }) => {
   useEffect(() => {
     const fetchInstructorCourses = async () => {
       try {
-        const response = await fetch(
-          `http://localhost:8000/api/courses/instructor/${instructorId}`
+        const response = await apiFetch(
+          `/courses/instructor/${instructorId}`
         );
 
         if (!response.ok) {
