@@ -7,7 +7,7 @@ class AttendanceService
 {
     public function markAttendance($sessionId, $enrollmentId, $studentsId, $present)
     {
-        return Attendance::updateOrCreate(
+        return Attendance::firstOrCreate(
             [
                 'session_id' => $sessionId,
                 'enrollment_id' => $enrollmentId,
