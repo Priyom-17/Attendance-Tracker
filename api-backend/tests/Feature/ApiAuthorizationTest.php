@@ -13,6 +13,34 @@ class ApiAuthorizationTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_first_administrator_can_be_bootstrapped_from_verified_cli_account()
+    {
+        $user = User::factory()->create([
+            'role' => 'student',
+            'email_verified_at' => now(),
+        ]);
+
+        $this->artisan('attendance:make-admin', ['email' => $user->email])
+            ->expectsConfirmation("Promote {$user->email} to administrator?", 'yes')
+            ->assertExitCode(0);
+
+        $this->assertSame('admin', $user->fresh()->role);
+    }
+
+    public function test_admin_bootstrap_refuses_unverified_accounts()
+    {
+        $user = User::factory()->create([
+            'role' => 'student',
+            'email_verified_at' => null,
+        ]);
+
+        $this->artisan('attendance:make-admin', ['email' => $user->email])
+            ->expectsOutput('The account email is not verified. Refusing administrator promotion.')
+            ->assertExitCode(1);
+
+        $this->assertSame('student', $user->fresh()->role);
+    }
+
     public function test_logout_revokes_the_current_personal_access_token()
     {
         $user = User::factory()->create(['role' => 'student']);
