@@ -78,6 +78,7 @@ Role checks are enforced by the backend rather than relying only on frontend rou
 - Students can enroll and mark attendance only as the authenticated account.
 - Google ID-token verification checks the verified-email claim.
 - Sign-out revokes the current personal access token; tokens expire after seven days.
+- CORS origins are configured through `CORS_ALLOWED_ORIGINS`; the API no longer adds a permissive wildcard origin.
 
 New Google-authenticated users receive the `student` role. Administrator and instructor provisioning must be performed deliberately; do not grant elevated roles based on client-submitted data.
 
@@ -147,7 +148,7 @@ Vite normally serves the frontend at `http://localhost:5173`.
 
 Use a Google OAuth **Web application** client. Add the local frontend origin to its authorized JavaScript origins. Configure the same client ID in the frontend and backend environment files.
 
-The client ID is public configuration; do not commit OAuth client secrets, database passwords, or production tokens. If the old Google Cloud project is no longer accessible, create a new OAuth client and update both environment files.
+The client ID is public configuration; do not commit OAuth client secrets, database passwords, or production tokens. If the old Google Cloud project is no longer accessible, create a new OAuth client and update both environment files. See [docs/GOOGLE_OAUTH_SETUP.md](docs/GOOGLE_OAUTH_SETUP.md) for the step-by-step setup.
 
 ## Testing
 
@@ -179,9 +180,11 @@ The latest successful CI verification recorded 13 passing Laravel tests, a succe
 
 ## Known follow-up work
 
-- Audit existing data before adding database-level uniqueness constraints for enrollments and attendance.
-- Complete frontend route guards, responsive UI review, and loading/error states.
+- The enrollment/attendance uniqueness migration checks for existing duplicates and aborts without deleting data; review any preflight failure before deployment.
+- Complete responsive UI review and loading/error states.
 - Add transaction protection and further tests for bulk marks and attendance calculations.
+- Decide how to validate the manually entered Student ID against a trusted profile field; attendance is linked to the authenticated enrollment, but the report label is currently user-supplied.
+- Wire the presentation-only student/instructor sign-up screens to the actual Google sign-in and role-provisioning flow.
 - Confirm Google Cloud access and run a manual end-to-end test with real development credentials.
 - Select hosting, deploy staging, and document the release/rollback process.
 - Add verified screenshots and an accurate technical contribution summary.
