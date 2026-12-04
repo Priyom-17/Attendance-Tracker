@@ -83,7 +83,6 @@ const App = () => {
     validateSession();
   }, []);
 
-  const ProtectedAdminPage = AdminRoute(AdminPage,"admin");
 
   return (
     <GoogleOAuthProvider clientId={clientId}>
