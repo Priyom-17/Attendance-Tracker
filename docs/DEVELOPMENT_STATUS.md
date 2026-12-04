@@ -50,7 +50,7 @@
 
 <badge>Latest successful CI run</badge>
 
-- Laravel backend tests: **16 passed**
+- Laravel backend tests: **18 passed**
 - Frontend production build: **passed**
 - Database migrations: **passed**
 - Full migration rollback and rebuild: **passed**
