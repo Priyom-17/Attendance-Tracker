@@ -230,7 +230,7 @@ class CourseController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
-                'message' => 'Error fetching course students: ' . $e->getMessage()
+                    'message' => 'Unable to fetch course students at this time.'
             ], 500);
         }
     }
@@ -302,7 +302,7 @@ class CourseController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
-                'message' => 'Error updating student mark: ' . $e->getMessage()
+                    'message' => 'Unable to update the student mark at this time.'
             ], 500);
         }
     }
@@ -376,7 +376,7 @@ class CourseController extends Controller
         } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
             throw $e;
             } catch (\Exception $e) {
-                $errors[] = "Error saving mark for student index {$index}: " . $e->getMessage();
+                $errors[] = "An error occurred while saving this mark.";
             }
         }
 
@@ -403,7 +403,7 @@ class CourseController extends Controller
     } catch (\Exception $e) {
         return response()->json([
             'status' => false,
-            'message' => 'Error saving marks: ' . $e->getMessage()
+            'message' => 'Unable to save course marks at this time.'
         ], 500);
     }
 }
