@@ -31,7 +31,7 @@ import Active_Sessions from "./Student_Portal_Pages/Active_Sessions";
 import Attendance from "./Student_Portal_Pages/Attendance";
 import Report from "./Instructor_Portal_Pages/Report";
 import AttendanceReport from "./Instructor_Portal_Pages/AttendanceReport";
-import AdminRoute from "./ProtectedRoutes/AdminRoute";
+import ProtectedRoute from "./ProtectedRoutes/ProtectedRoute";
 import CourseStudentsPage from "./Components/CourseStudentsPage";
 
 const App = () => {
@@ -99,23 +99,23 @@ const App = () => {
           <Route path="/signup" element={<SignUp />} />
           <Route path="/signup-student" element={<SignUp_Student />} />
           <Route path="/signup-instructor" element={<SignUp_Instructor />} />
-          <Route path="/student-dashboard" element={<Student_Dashboard />} />
+          <Route path="/student-dashboard" element={<ProtectedRoute allowedRoles={["student"]}><Student_Dashboard /></ProtectedRoute>} />
           <Route path="/empty" element={<EmptyPage />} />
-          <Route path="/admin-dashboard" element={<ProtectedAdminPage loggedInAdminId={loggedInAdminId} />} />
-          <Route path="/instructor-dashboard" element={<Instructor_Dashboard />} />
-          <Route path="/instructor-courses" element={<Ins_Courses />} />
-          <Route path="/instructor/:id" element={<Ins_Profile />} />
-          <Route path="/create-course" element={<Create_Course />} />
-          <Route path="/instructor-courses/:id" element={<Sessions />} />
-          <Route path="/create-session/:id" element={<Create_Session />} />
-          <Route path="/joined-courses" element={<Joined_Courses />} />
-          <Route path="/student/:id" element={<Std_profile />} />
-          <Route path="/join-course" element={<Join_Course />} />
-          <Route path="/joined-courses/:id" element={<Active_Sessions />} />
-          <Route path="/attendance/:id" element={<Attendance />} />
-          <Route path="/report" element={<Report/>} />
-          <Route path="/attendance-report/:id" element={<AttendanceReport/>} />
-          <Route path="/instructor/course/:courseId/students" element={<CourseStudentsPage />} />
+          <Route path="/admin-dashboard" element={<ProtectedRoute allowedRoles={["admin"]}><AdminPage loggedInAdminId={loggedInAdminId} /></ProtectedRoute>} />
+          <Route path="/instructor-dashboard" element={<ProtectedRoute allowedRoles={["instructor"]}><Instructor_Dashboard /></ProtectedRoute>} />
+          <Route path="/instructor-courses" element={<ProtectedRoute allowedRoles={["instructor"]}><Ins_Courses /></ProtectedRoute>} />
+          <Route path="/instructor/:id" element={<ProtectedRoute allowedRoles={["instructor"]}><Ins_Profile /></ProtectedRoute>} />
+          <Route path="/create-course" element={<ProtectedRoute allowedRoles={["instructor"]}><Create_Course /></ProtectedRoute>} />
+          <Route path="/instructor-courses/:id" element={<ProtectedRoute allowedRoles={["instructor"]}><Sessions /></ProtectedRoute>} />
+          <Route path="/create-session/:id" element={<ProtectedRoute allowedRoles={["instructor"]}><Create_Session /></ProtectedRoute>} />
+          <Route path="/joined-courses" element={<ProtectedRoute allowedRoles={["student"]}><Joined_Courses /></ProtectedRoute>} />
+          <Route path="/student/:id" element={<ProtectedRoute allowedRoles={["student"]}><Std_profile /></ProtectedRoute>} />
+          <Route path="/join-course" element={<ProtectedRoute allowedRoles={["student"]}><Join_Course /></ProtectedRoute>} />
+          <Route path="/joined-courses/:id" element={<ProtectedRoute allowedRoles={["student"]}><Active_Sessions /></ProtectedRoute>} />
+          <Route path="/attendance/:id" element={<ProtectedRoute allowedRoles={["student"]}><Attendance /></ProtectedRoute>} />
+          <Route path="/report" element={<ProtectedRoute allowedRoles={["instructor"]}><Report /></ProtectedRoute>} />
+          <Route path="/attendance-report/:id" element={<ProtectedRoute allowedRoles={["instructor"]}><AttendanceReport /></ProtectedRoute>} />
+          <Route path="/instructor/course/:courseId/students" element={<ProtectedRoute allowedRoles={["instructor"]}><CourseStudentsPage /></ProtectedRoute>} />
         </Routes>
         <ToastContainer />
         <Footer />
