@@ -191,7 +191,7 @@ class AttendanceController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'status' => false,
-                'message' => 'Error fetching attendance summary: ' . $e->getMessage()
+                    'message' => 'Unable to fetch the attendance summary at this time.'
             ], 500);
         }
     }
