@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { apiFetch } from "./Utility/api";
 import { Routes, Route } from "react-router-dom";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import Navbar from "./Components/Navbar";
@@ -34,7 +35,7 @@ import AdminRoute from "./ProtectedRoutes/AdminRoute";
 import CourseStudentsPage from "./Components/CourseStudentsPage";
 
 const App = () => {
-  const clientId = "592497027256-cltqn74lk5vo28tkgj5mv8bc9k8joapc.apps.googleusercontent.com";
+  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || "592497027256-cltqn74lk5vo28tkgj5mv8bc9k8joapc.apps.googleusercontent.com";
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [loggedInAdminId, setLoggedInAdminId] = useState(null);
 
@@ -45,7 +46,7 @@ const App = () => {
     const validateSession = async () => {
       if (token) {
         try {
-          const response = await fetch("http://127.0.0.1:8000/api/auth/validate", {
+          const response = await apiFetch("/auth/validate", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
