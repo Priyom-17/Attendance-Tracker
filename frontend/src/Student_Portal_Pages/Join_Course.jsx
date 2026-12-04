@@ -25,7 +25,6 @@ const Join_Course = () => {
         },
         body: JSON.stringify({
           unique_code: uniqueId,
-          student_id: localStorage.getItem("userId"),
         }),
       });
 
