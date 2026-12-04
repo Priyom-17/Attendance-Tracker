@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { apiFetch } from "../Utility/api";
 import { useParams } from "react-router-dom";
 import Ins_Sidebar from "./Ins_Sidebar";
 
@@ -8,7 +9,7 @@ const Ins_Profile = () => {
 
   const fetchUser = async () => {
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/users/" + params.id);
+      const res = await apiFetch("/users/" + params.id);
       const result = await res.json();
       setUser(result.data);
       console.log(params.id);
