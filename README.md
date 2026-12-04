@@ -39,16 +39,45 @@ The existing codebase includes:
 
 The exact behavior of each workflow should be verified in a running environment before treating it as production-ready.
 
+## API endpoints
+
+All private endpoints require a Sanctum bearer token.
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/api/auth/google` | Public Google ID-token exchange |
+| POST | `/api/auth/validate` | Authenticated |
+| POST | `/api/auth/logout` | Authenticated |
+| GET | `/api/users` | Admin |
+| GET | `/api/users/{id}` | Own profile or admin |
+| PUT | `/api/users/{id}/role` | Admin |
+| POST | `/api/courses` | Instructor or admin |
+| GET | `/api/courses/instructor/{id}` | Owning instructor or admin |
+| PUT / DELETE | `/api/courses/{id}` | Owning instructor or admin |
+| PUT | `/api/courses/{id}/status` | Owning instructor or admin |
+| POST | `/api/sessions` | Owning instructor or admin |
+| PUT | `/api/sessions/{id}/status` | Owning instructor or admin |
+| GET | `/api/sessions/course/{id}` | Enrolled student, owning instructor, or admin |
+| GET | `/api/sessions/{sessionId}/attendance` | Owning instructor or admin |
+| GET | `/api/courses/{courseId}/attendance-report` | Owning instructor or admin |
+| GET | `/api/courses/{courseId}/students-with-attendance` | Owning instructor or admin |
+| POST | `/api/students/{studentId}/course/{courseId}/mark` | Owning instructor or admin |
+| POST | `/api/courses/{courseId}/save-all-marks` | Owning instructor or admin |
+| POST | `/api/courses/join` | Student |
+| GET | `/api/courses/enrolled/{id}` | Own student account |
+| POST | `/api/sessions/{sessionId}/attendance` | Enrolled student |
+| GET | `/api/students/{studentId}/attendance-summary` | Own student account |
+
 ## API security
 
-Private API routes use Laravel Sanctum authentication. Role checks are enforced by the backend rather than relying only on frontend route visibility.
+Role checks are enforced by the backend rather than relying only on frontend route visibility.
 
 - Administrators can list users and change user roles.
 - Users can read their own profile; administrators can read user profiles.
 - Instructors can manage only their own courses and related sessions.
 - Students can enroll and mark attendance only as the authenticated account.
 - Google ID-token verification checks the verified-email claim.
-- Sign-out revokes the current personal access token.
+- Sign-out revokes the current personal access token; tokens expire after seven days.
 
 New Google-authenticated users receive the `student` role. Administrator and instructor provisioning must be performed deliberately; do not grant elevated roles based on client-submitted data.
 
@@ -137,7 +166,7 @@ npm ci
 npm run build
 ```
 
-GitHub Actions runs backend migrations/tests and the frontend production build on pushes to the development branches and on pull requests targeting `main`.
+The latest successful CI verification recorded 13 passing Laravel tests, a successful frontend production build, successful migrations, and a successful full migration rollback/rebuild.
 
 ## Environment and deployment notes
 
@@ -150,11 +179,10 @@ GitHub Actions runs backend migrations/tests and the frontend production build o
 
 ## Known follow-up work
 
-- Verify the latest token-revocation and migration rollback CI checks.
-- Review and safely add database-level uniqueness constraints for enrollments and attendance.
+- Audit existing data before adding database-level uniqueness constraints for enrollments and attendance.
 - Complete frontend route guards, responsive UI review, and loading/error states.
 - Add transaction protection and further tests for bulk marks and attendance calculations.
-- Complete a manual end-to-end test with real development credentials.
+- Confirm Google Cloud access and run a manual end-to-end test with real development credentials.
 - Select hosting, deploy staging, and document the release/rollback process.
 - Add verified screenshots and an accurate technical contribution summary.
 
