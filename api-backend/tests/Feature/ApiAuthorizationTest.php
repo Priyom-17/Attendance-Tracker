@@ -123,6 +123,10 @@ class ApiAuthorizationTest extends TestCase
             'student_id' => $student->id,
         ]);
 
+        $this->actingAs($student, 'sanctum')
+            ->postJson('/api/courses/join', ['unique_code' => 'CODE_JOIN01'])
+            ->assertStatus(409);
+
         $this->assertDatabaseMissing('enrollments', [
             'course_id' => $course->id,
             'student_id' => $otherStudent->id,
@@ -166,6 +170,12 @@ class ApiAuthorizationTest extends TestCase
             'students_id' => 'STUDENT-001',
             'present' => 1,
         ]);
+
+        $this->actingAs($student, 'sanctum')
+            ->postJson('/api/sessions/'.$session->id.'/attendance', [
+                'students_id' => 'STUDENT-001',
+            ])
+            ->assertStatus(409);
 
         $this->assertDatabaseCount('attendances', 1);
     }
