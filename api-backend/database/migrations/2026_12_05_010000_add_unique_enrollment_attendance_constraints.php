@@ -35,6 +35,26 @@ class AddUniqueEnrollmentAttendanceConstraints extends Migration
         $this->ensureLeadingIndex('attendances', 'session_id', 'attendances_session_id_supporting_index');
         $this->ensureLeadingIndex('attendances', 'enrollment_id', 'attendances_enrollment_id_supporting_index');
 
+        // Recreate foreign keys after the supporting single-column indexes exist,
+        // so MySQL does not bind them to the composite unique indexes being added.
+        Schema::table('enrollments', function (Blueprint $table) {
+            $table->dropForeign(['course_id']);
+            $table->dropForeign(['student_id']);
+        });
+        Schema::table('enrollments', function (Blueprint $table) {
+            $table->foreign('course_id')->references('id')->on('courses')->onDelete('cascade');
+            $table->foreign('student_id')->references('id')->on('users')->onDelete('cascade');
+        });
+
+        Schema::table('attendances', function (Blueprint $table) {
+            $table->dropForeign(['session_id']);
+            $table->dropForeign(['enrollment_id']);
+        });
+        Schema::table('attendances', function (Blueprint $table) {
+            $table->foreign('session_id')->references('id')->on('sessions')->onDelete('cascade');
+            $table->foreign('enrollment_id')->references('id')->on('enrollments')->onDelete('cascade');
+        });
+
         Schema::table('enrollments', function (Blueprint $table) {
             $table->unique(
                 ['course_id', 'student_id'],
@@ -53,15 +73,26 @@ class AddUniqueEnrollmentAttendanceConstraints extends Migration
     public function down()
     {
         Schema::table('attendances', function (Blueprint $table) {
+            $table->dropForeign(['session_id']);
+            $table->dropForeign(['enrollment_id']);
+        });
+        Schema::table('attendances', function (Blueprint $table) {
             $table->dropUnique('attendances_session_enrollment_unique');
+            $table->foreign('session_id')->references('id')->on('sessions')->onDelete('cascade');
+            $table->foreign('enrollment_id')->references('id')->on('enrollments')->onDelete('cascade');
         });
 
         Schema::table('enrollments', function (Blueprint $table) {
+            $table->dropForeign(['course_id']);
+            $table->dropForeign(['student_id']);
+        });
+        Schema::table('enrollments', function (Blueprint $table) {
             $table->dropUnique('enrollments_course_student_unique');
+            $table->foreign('course_id')->references('id')->on('courses')->onDelete('cascade');
+            $table->foreign('student_id')->references('id')->on('users')->onDelete('cascade');
         });
 
-        // Supporting indexes intentionally remain: they serve the foreign keys
-        // after the composite unique indexes have been rolled back.
+        // Supporting indexes intentionally remain for the restored foreign keys.
     }
 
     private function ensureLeadingIndex($tableName, $column, $indexName)
