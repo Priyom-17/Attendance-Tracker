@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import Std_Sidebar from "./Std_Sidebar";
 import axios from "axios";
+import { apiUrl, authHeaders } from "../Utility/api";
 import { useNavigate, useParams } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -25,11 +26,12 @@ const Attendance = () => {
       const sessionId = params.id;
   
       const response = await axios.post(
-        `http://localhost:8000/api/sessions/${sessionId}/attendance`,
+        apiUrl(`/sessions/${sessionId}/attendance`),
         {
           student_id: userId,
           students_id: studentsId,
-        }
+        },
+        { headers: authHeaders() }
       );
   
       if (response.status === 201) {
